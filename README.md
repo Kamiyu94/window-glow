@@ -14,10 +14,10 @@
 
 此版本採用本機臨時簽章（ad hoc），未經 Apple 公證。macOS 可能阻擋首次啟動。請先確認來源，或依下方步驟自行編譯。
 
-若要核對檔案，將 DMG 和對應的 `.sha256` 放在同一個資料夾，在該資料夾執行以下指令（以 v0.1.0 為例）。
+若要核對檔案，將 DMG 和對應的 `.sha256` 放在同一個資料夾，在該資料夾執行以下指令（以 v0.1.1 為例）。
 
 ```bash
-shasum -a 256 -c WindowGlow-0.1.0-macOS-universal.dmg.sha256
+shasum -a 256 -c WindowGlow-0.1.1-macOS-universal.dmg.sha256
 ```
 
 ## 核心設計

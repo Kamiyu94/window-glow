@@ -23,10 +23,13 @@ else
 fi
 
 cp "${ROOT_DIR}/Resources/Info.plist" "${CONTENTS_DIR}/Info.plist"
+mkdir -p "${CONTENTS_DIR}/Resources"
+cp "${ROOT_DIR}/Resources/WindowGlow.icns" "${CONTENTS_DIR}/Resources/"
 chmod +x "${MACOS_DIR}/${APP_NAME}"
 
-# Ad-hoc 簽章，避免本機執行時出現簽章警告
-codesign --force --deep --sign - "${APP_BUNDLE}" >/dev/null 2>&1 || true
+# 將圖示與執行檔一起簽章。
+codesign --force --sign - "${APP_BUNDLE}"
+codesign --verify --strict "${APP_BUNDLE}"
 
 echo "==> Successfully built: ${APP_BUNDLE}"
 echo "    Run with: open \"${APP_BUNDLE}\""

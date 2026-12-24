@@ -17,6 +17,8 @@ app="$stage/disk/WindowGlow.app"
 binary="$app/Contents/MacOS/WindowGlow"
 mkdir -p "$app/Contents/MacOS"
 cp "$plist" "$app/Contents/Info.plist"
+mkdir -p "$app/Contents/Resources"
+cp Resources/WindowGlow.icns "$app/Contents/Resources/"
 for arch in arm64 x86_64; do
     echo "Building WindowGlow $version ($arch)"
     xcrun swiftc -O -module-name WindowGlow -sdk "$sdk" \
