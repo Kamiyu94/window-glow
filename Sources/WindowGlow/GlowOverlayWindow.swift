@@ -53,7 +53,7 @@ final class GlowOverlayWindow: NSWindow {
     }
 }
 
-private final class GlowOverlayView: NSView {
+final class GlowOverlayView: NSView {
     private let ambientHaloLayer = CAShapeLayer()
     private let gradientLayer = CAGradientLayer()
     private let strokeMaskLayer = CAShapeLayer()

@@ -5,6 +5,7 @@ enum GlowColorTheme: String, CaseIterable {
     case accent = "accent"
     case cyan = "cyan"
     case amber = "amber"
+    case custom
 
     var displayName: String {
         switch self {
@@ -12,11 +13,13 @@ enum GlowColorTheme: String, CaseIterable {
         case .accent:    return "系統強調色"
         case .cyan:      return "冰川青"
         case .amber:     return "暖琥珀"
+        case .custom:    return "自訂顏色…"
         }
     }
 
-    var resolvedColor: NSColor {
+    func resolve(customColor: NSColor) -> NSColor {
         switch self {
+        case .custom: return customColor
         case .moonlight:
             return NSColor(calibratedWhite: 0.96, alpha: 1.0)
         case .accent:
@@ -34,7 +37,7 @@ final class GlowSettings {
     static let shared = GlowSettings()
     static let didChangeNotification = Notification.Name("GlowSettingsDidChangeNotification")
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
 
     private enum Keys {
         static let isEnabled = "isEnabled"
@@ -44,12 +47,16 @@ final class GlowSettings {
         static let xrayMode = "xrayMode"
         static let lineWidth = "lineWidth"
         static let edgeSensitivity = "edgeSensitivity"
+        static let customRGB = "customRGB"
+        static let brightness = "brightness"
         static let colorTheme = "colorTheme"
     }
 
-    private init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         defaults.register(defaults: [
             Keys.isEnabled: true,
+            Keys.brightness: 1.0,
             Keys.contentOpacity: 0.13,
             Keys.edgeOpacity: 0.35,
             Keys.glowActiveContent: false,
@@ -110,7 +117,43 @@ final class GlowSettings {
         }
     }
 
+    var hasCustomColor: Bool { defaults.array(forKey: Keys.customRGB) != nil }
+
+    var customColor: NSColor {
+        guard let rgb = defaults.array(forKey: Keys.customRGB) as? [Double],
+              rgb.count == 3, rgb.allSatisfy({ (0...1).contains($0) }) else {
+            return .white
+        }
+        return NSColor(srgbRed: rgb[0], green: rgb[1], blue: rgb[2], alpha: 1)
+    }
+
+    var borderColor: NSColor { colorTheme.resolve(customColor: customColor) }
+
+    func selectCustomColor(_ color: NSColor) {
+        guard let rgb = color.usingColorSpace(.sRGB) else { return }
+        defaults.set([Double(rgb.redComponent), Double(rgb.greenComponent),
+                      Double(rgb.blueComponent)], forKey: Keys.customRGB)
+        colorTheme = .custom
+    }
+
+    static let brightnessRange = 0.1...2.0
+
+    var brightness: Double {
+        get { defaults.double(forKey: Keys.brightness) }
+        set {
+            let range = Self.brightnessRange
+            defaults.set(min(range.upperBound, max(range.lowerBound, newValue)), forKey: Keys.brightness)
+            notifyChange()
+        }
+    }
+
+    func adjustedOpacity(_ opacity: Double) -> CGFloat {
+        min(1, max(0, opacity * brightness))
+    }
+
     func resetToDefaults() {
+        defaults.removeObject(forKey: Keys.customRGB)
+        brightness = 1
         isEnabled = true
         contentOpacity = 0.13
         edgeOpacity = 0.35

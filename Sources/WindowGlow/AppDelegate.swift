@@ -4,6 +4,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = GlowSettings.shared
     private let glowController = GlowController()
     private var statusItem: NSStatusItem?
+    private lazy var appearancePanel = BorderColorPanel(settings: settings)
     private let statusMenu = NSMenu()
 
     private let contentOpacityOptions: [(title: String, value: Double)] = [
@@ -162,6 +163,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             selector: #selector(selectLineWidth(_:))
         ))
 
+        let appearance = NSMenuItem(
+            title: "邊框顏色與亮度…（\(Int((settings.brightness * 100).rounded()))%）",
+            action: #selector(showAppearance),
+            keyEquivalent: ""
+        )
+        appearance.target = self
+        let color = settings.borderColor
+        appearance.image = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { rect in
+            color.drawSwatch(in: rect.insetBy(dx: 1, dy: 1))
+            return true
+        }
+        statusMenu.addItem(appearance)
+
         // 子選單：微光色調
         let themeParent = NSMenuItem(title: "微光色調", action: nil, keyEquivalent: "")
         let themeSubmenu = NSMenu()
@@ -256,10 +270,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func selectColorTheme(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,
               let theme = GlowColorTheme(rawValue: raw) else { return }
-        settings.colorTheme = theme
+        if theme == .custom {
+            if settings.hasCustomColor { settings.colorTheme = .custom }
+            showAppearance()
+        } else {
+            settings.colorTheme = theme
+            appearancePanel.close()
+        }
+    }
+
+    @objc private func showAppearance() {
+        appearancePanel.show(color: settings.borderColor)
     }
 
     @objc private func resetDefaults() {
+        appearancePanel.close()
         settings.resetToDefaults()
     }
 

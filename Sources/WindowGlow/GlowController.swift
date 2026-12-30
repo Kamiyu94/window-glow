@@ -93,7 +93,7 @@ final class GlowController {
 
     private func syncStyleFromSettings() {
         overlayWindow.applyStyle(
-            color: settings.colorTheme.resolvedColor,
+            color: settings.borderColor,
             lineWidth: CGFloat(settings.lineWidth)
         )
     }
@@ -247,7 +247,7 @@ final class GlowController {
     }
 
     private func setTargetAlpha(_ newTarget: CGFloat) {
-        targetAlpha = max(0.0, min(1.0, newTarget))
+        targetAlpha = settings.adjustedOpacity(newTarget)
         guard animationTimer == nil else { return }
 
         animationTimer = Timer.scheduledTimer(
