@@ -14,10 +14,10 @@
 
 此版本採用本機臨時簽章（ad hoc），未經 Apple 公證。macOS 可能阻擋首次啟動。請先確認來源，或依下方步驟自行編譯。
 
-若要核對檔案，將 DMG 和對應的 `.sha256` 放在同一個資料夾，在該資料夾執行以下指令（以 v0.1.1 為例）。
+若要核對檔案，將 DMG 和對應的 `.sha256` 放在同一個資料夾，在該資料夾執行以下指令（以 v0.1.2 為例）。
 
 ```bash
-shasum -a 256 -c WindowGlow-0.1.1-macOS-universal.dmg.sha256
+shasum -a 256 -c WindowGlow-0.1.2-macOS-universal.dmg.sha256
 ```
 
 ## 核心設計
@@ -32,7 +32,7 @@ shasum -a 256 -c WindowGlow-0.1.1-macOS-universal.dmg.sha256
    - 採用 `.continuous` 連續曲率圓角、頂光垂直漸層描邊與柔和外光暈，並附帶 `40ms` 跨視窗防抖與平滑淡入淡出。
    - 100% 滑鼠穿透（`ignoresMouseEvents = true`），拖曳視窗時即時鎖定跟隨。
 
-## 自訂邊框（本機編譯版）
+## 自訂邊框（v0.1.2 起）
 
 點選選單列的 WindowGlow 圖示，打開「邊框顏色與亮度…」。用 macOS 調色盤選色，拖曳下方的「線條亮度」滑桿，就能預覽靠近視窗邊緣時的效果。設定會自動儲存。
 
